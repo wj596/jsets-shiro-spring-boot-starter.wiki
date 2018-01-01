@@ -1,8 +1,6 @@
 ### jsets-shiro-spring-boot-starter使用说明
 
-#### 快速开始
-
-#### 接入鉴权数据
+#### [快速开始](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B?_blank)
 
 #### 验证码
 
