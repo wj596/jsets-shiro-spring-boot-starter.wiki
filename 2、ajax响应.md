@@ -3,6 +3,39 @@
 主要是针对session超时或者未登陆就直接通过浏览器地址访问受保护资源(URL)。
 
 1、普通请求(from提交、url跳转)
-重定向到登陆页面
+
+处理方式：重定向到登陆页面
+
 2、AJAX请求
+
+处理方式：响应401 HTTP状态码， 返回JSON信息{code:'auth:unauthorized',message:'需要身份验证'}
+
+示例代码：
+```	
+$.ajax({
+    url : 请求地址,
+    type : "POST",
+    data : 提交的数据,
+    dataType : 'json',
+    contentType : 'application/json;charset=UTF-8',
+    success : 成功响应处理函数,
+    error : function(xhr, textStatus, errorThrown) {
+        if (xhr.status == 401) { // 处理未登陆情况
+            alert(xhr.responseText)
+        } else if (xhr.status == 403) { // 处理未授权情况
+            alert(xhr.responseText)
+        } else { // 处理其他未知情况
+	    alert(xhr.responseText)
+        }
+    }
+});
+
+```
+如果session超时展示效果：
+
+![ajax401](http://upload-images.jianshu.io/upload_images/2897315-5f2e17c7226dbc55.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+
+
+
 
