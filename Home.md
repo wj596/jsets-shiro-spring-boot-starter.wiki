@@ -19,6 +19,8 @@
 #### [缓存设置](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/%E7%BC%93%E5%AD%98%E8%AE%BE%E7%BD%AE?_blank)
 
 #### [无状态鉴权](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/%E6%97%A0%E7%8A%B6%E6%80%81%E9%89%B4%E6%9D%83?_blank)
+##### [HMAC鉴权](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/%E6%97%A0%E7%8A%B6%E6%80%81%E9%89%B4%E6%9D%83?_blank)
+##### [JWT鉴权](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/%E6%97%A0%E7%8A%B6%E6%80%81%E9%89%B4%E6%9D%83?_blank)
 
 #### [动态URL过滤](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/%E5%8A%A8%E6%80%81URL%E8%BF%87%E6%BB%A4?_blank)
 
