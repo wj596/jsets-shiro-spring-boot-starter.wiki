@@ -35,6 +35,8 @@ $.ajax({
 
 ![ajax401](http://upload-images.jianshu.io/upload_images/2897315-5f2e17c7226dbc55.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
+实际项目中您可以做的更人性化点，弹出一个登陆窗口让用户登陆。假如用户正在填写一个超级复杂的表单，提交的时候刚好session超时，这时候要是跳转到登陆界面，估计用户会崩溃的，这种处理方法让用户不丢弃正在进行的工作。
+
 
 
 
