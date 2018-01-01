@@ -2,6 +2,8 @@
 
 #### [快速开始](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B?_blank)
 
+#### [ajax响应](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/%E5%BF%AB%E9%80%9F%E5%BC%80%E5%A7%8B?_blank)
+
 #### [启用验证码](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/%E5%90%AF%E7%94%A8%E9%AA%8C%E8%AF%81%E7%A0%81?_blank)
 
 #### [记住我设置](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/%E8%AE%B0%E4%BD%8F%E6%88%91%E8%AE%BE%E7%BD%AE?_blank)
