@@ -39,7 +39,7 @@ $.ajax({
 
 ### 403 未授权
 
-主要是针对用户点击或者提交了一个自己没有权限操作的资源(URL)，比如不具备响应的角色。
+主要是针对用户点击或者提交了一个自己没有权限操作的资源(URL)，比如不具备相应的角色。
 
 1、普通请求(from提交、url跳转)
 
@@ -51,7 +51,11 @@ jsets.shiro.unauthorized-url=/unauthorized
 
 2、AJAX请求
 
-处理方式：响应401 HTTP状态码， 返回JSON信息{code:'auth:unauthorized',message:'需要身份验证'}
+处理方式：响应403 HTTP状态码， 返回JSON信息{code:'auth:forbidden',message:'权限不足'}
+
+展示效果：
+
+![ajax403](http://upload-images.jianshu.io/upload_images/2897315-ea60b9d933c7c23b.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
 
 
