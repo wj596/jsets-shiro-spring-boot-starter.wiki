@@ -2,11 +2,120 @@
 
 jsets-shiro-spring-boot-starter提供两种无状态鉴权方式，分别是散列消息认证码(HMAC)、JSON WEB TOKEN(JWT)。
 
+### HMAC鉴权
+HMAC运算利用哈希算法，以一个密钥和一个消息为输入，生成一个消息摘要作为输出,使用HMAC作为rest api的安全验证协议最显著的两个特点就是防止密码在网络上传递和防止请求信息被篡改。
+
+HMAC请求流程：
+
+![HMAC认证请求流程](http://upload-images.jianshu.io/upload_images/2897315-166cef68a598ada5.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+服务端接收到请求，也按照和请求发送时一样的摘要生成方式和密码生成服务端摘要，如果请求的摘要和服务端摘要不同则说明是非法请求。
+
+HMAC鉴权相关配置属性：
+```
+#是否启用HMAC鉴权，不配置默认不启用
+jsets.shiro.hmac-enabled=true
+#HMAC签名算法,不配置默认HmacMD5,hmac-enabled=true时此项有用
+#jsets.shiro.hmac-alg=HmacMD5
+#HMAC签名全局秘钥,hmac-enabled=true时此项有用
+jsets.shiro.hmac-secret-key=ofaffadfev1234567--090swctewst
+#HMAC签名有效期,不配置默认1分钟,hmac-enabled=true时此项有用
+#jsets.shiro.hmac-period=60000
+```
+HMAC URL过滤规则(过滤器)配置：
+```
+#匹配此路径的URL,需要通过hmac认证并具有admin角色
+jsets.shiro.filte-rules[3]=/restApi/delete*-->hmacRoles[admin]
+#匹配此路径的URL,需要通过hmac认证
+jsets.shiro.filte-rules[4]=/restApi/**-->hmac
+```
+
+### JWT鉴权：
+
+json web token是一个轻量级开放标准，也是使用HASH算法进行摘要，生成token中包含了头信息和荷载信息。JWT是一个自包含的令牌，即在荷载信息中包含用户鉴权所需所有信息（用户名、角色、权限等等），只需要对token本身进行验签，验签过程中不需要通过数据库查询用户信息。
+JWT荷载信息：
+```
+Playload//荷载信息
+{
+    "iss": "token-server",//签发者
+    "exp ": "Mon Nov 13 15:28:41 CST 2017",//过期时间
+    "sub ": "wangjie",//用户名
+    "aud": "web-server-1"//接收方,
+    "nbf": "Mon Nov 13 15:40:12 CST 2017",/生效时间
+    "jat": "Mon Nov 13 15:20:41 CST 2017",//签发时间
+    "jti": "0023",//令牌ID标识
+    "claim": {"auth":"ROLE_ADMIN"}//访问主张
+}
+```
+JWT URL鉴权配置属性：
+```
+#是否启用JWT鉴权，不配置默认不启用
+jsets.shiro.jwt-enabled=true
+#JWT签名签名全局秘钥,jwt-enabled=true时此项有用
+jsets.shiro.jwt-secret-key=ofaffadfev1234567--090swctewst
+```
+URL过滤规则(过滤器)配置：
+```
+#匹配此路径的URL,需要通过jwt认证并具有admin角色
+jsets.shiro.filte-rules[5]=/restApi2/delete*-->jwtRoles[admin]
+#匹配此路径的URL,需要通过jwt认证
+jsets.shiro.filte-rules[6]=/restApi2/**-->jwt
+```
+
+### HMAC摘要和JWT令牌生成工具：
+ [CryptoUtil](https://github.com/wj596/jsets-shiro-spring-boot-starter/src/main/java/org/jsets/shiro/util/CryptoUtil.java?_blank)  
+
+
+
+
 ### 无状态鉴权的响应状态：
-在"ajax响应"一节中我们用401状态响应未登陆，用403状态响应未授权，无状态鉴权的响应状态和JSON消息于此一致。
+在"ajax响应"一节中我们用401状态响应未登陆，用403状态响应未授权，无状态鉴权的响应状态和JSON消息与其一致。
+
+### 重放攻击：
+所谓重放攻击是指攻击者发送一个目的主机已接收过的包，来达到欺骗系统的目的，主要用于身份认证过程，破坏认证的正确。我们主要是通过时间戳和缓存两种方式来处理。
+
+HMAC由于在生成摘要时混入了时间戳(毫秒精度)即使请求的内容一样，每次生成的摘要内容也不一样，根据上面HMAC hmac-period属性的配置(默认是60秒)，计算出这个时间戳距离验签时间是否在这个范围内，如果不在就视为失效。JWT的荷载信息中有个exp属性，这个就是JWT的有效期，同样在验签时如果过了有效期也视为令牌失效。
+
+基于缓存的方式就是每次认证完成后将摘要放入缓存，再有请求到来先到缓存中查看是否存在相同的摘要，如果存在则不予认证通过，这种处理的方式显然比第一种要安全多了，但是对缓存的负载会加大。如果不是对安全性有较高的要求还是推荐使用第一种。
 
 ### 无状态鉴权的账号数据：
 在"接入用户数据"一节我们用ShiroAccountProvider账号数据提供者接口为有状态鉴权提供账号数据，无状态鉴权同样也可以使用这个接口。但是如果您想要无状态鉴权使用独立的账号数据提供者，也是可以的，不排除会有这样的需求，比如一个系统即是管理系统同时也行第三方系统提供服务，可能登陆管理系统需要一套账号体系，为第三方系统提供服务需要另外一套账号体系。
+
+实现ShiroStatelessAccountProvider
+```
+@Service
+public class StatelessAccountProviderImpl implements ShiroStatelessAccountProvider{
+	
+	@Autowired
+	private ApiClientService apiClientService;
+	
+	/**
+	 * 检查账号是否正常
+	 * 如果返回false或抛出AuthenticationException则不予通过认证
+	 */
+	public boolean checkAccount(String appId) throws AuthenticationException{
+		return apiClientService.isLocked(appId);
+	}
+	/**
+	 * 获取客户端的签名私钥,如果客户端没有私钥返回空，则使用全局秘钥
+	 */
+	public String loadAppKey(String appId){
+		return apiClientService.getAppKey(appId);
+	}
+	/**
+	 * 根据客户标识加载持有角色
+	 */
+	public Set<String> loadRoles(String appId){
+		return apiClientService.listRoles(appId);
+	}
+	/**
+	 * 根据客户标识加载持有权限
+	 */
+	public Set<String> loadPermissions(String appId){
+		return apiClientService.listPermissions(appId);
+	}	
+}
+```
 
 
 
