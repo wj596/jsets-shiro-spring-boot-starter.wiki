@@ -63,10 +63,26 @@ jsets.shiro.filte-rules[6]=/restApi2/**-->jwt
 ```
 
 ### HMAC摘要和JWT令牌生成工具：
- [CryptoUtil](https://github.com/wj596/jsets-shiro-spring-boot-starter/src/main/java/org/jsets/shiro/util/CryptoUtil.java?_blank)  
+ [CryptoUtil](https://github.com/wj596/jsets-shiro-spring-boot-starter/blob/master/src/main/java/org/jsets/shiro/util/CryptoUtil.java?_blank)  
 
+如果您要在客户端生成HMAC摘要，使用这个工具类中的hmacDigest(String plaintext,String secretKey,String algName)放，其中algName属性为算法名称，可以使用类中的常量：
+```	
+// HMAC 加密算法名称
+public static final String HMAC_MD5 = "HmacMD5";// 128位
+public static final String HMAC_SHA1 = "HmacSHA1";// 126位
+public static final String HMAC_SHA256 = "HmacSHA256";// 256位
+public static final String HMAC_SHA512 = "HmacSHA512";// 512位
+```
 
-
+如果您要在客户端或第三放系统(令牌签发方)生成JWT令牌，先在系统中引入jjwt包：
+```
+<dependency>
+    <groupId>io.jsonwebtoken</groupId>
+    <artifactId>jjwt</artifactId>
+    <version>0.9.0</version>
+</dependency>
+```
+然后使用这个工具类中的issueJwt()方法，进行令牌签发。
 
 ### 无状态鉴权的响应状态：
 在"ajax响应"一节中我们用401状态响应未登陆，用403状态响应未授权，无状态鉴权的响应状态和JSON消息与其一致。
@@ -76,10 +92,10 @@ jsets.shiro.filte-rules[6]=/restApi2/**-->jwt
 
 HMAC由于在生成摘要时混入了时间戳(毫秒精度)即使请求的内容一样，每次生成的摘要内容也不一样，根据上面HMAC hmac-period属性的配置(默认是60秒)，计算出这个时间戳距离验签时间是否在这个范围内，如果不在就视为失效。JWT的荷载信息中有个exp属性，这个就是JWT的有效期，同样在验签时如果过了有效期也视为令牌失效。
 
-基于缓存的方式就是每次认证完成后将摘要放入缓存，再有请求到来先到缓存中查看是否存在相同的摘要，如果存在则不予认证通过，这种处理的方式显然比第一种要安全多了，但是对缓存的负载会加大。如果不是对安全性有较高的要求还是推荐使用第一种。
+基于缓存的方式就是每次认证完成后将摘要放入缓存，再有请求到来先到缓存中查看是否存在相同的摘要，如果存在则不予认证通过，就是我们通常所说的阅后即焚。这种处理的方式显然比第一种要安全多了，但是对缓存的负载会加大。如果不是对安全性有较高的要求还是推荐使用第一种。
 
 ### 无状态鉴权的账号数据：
-在"接入用户数据"一节我们用ShiroAccountProvider账号数据提供者接口为有状态鉴权提供账号数据，无状态鉴权同样也可以使用这个接口。但是如果您想要无状态鉴权使用独立的账号数据提供者，也是可以的，不排除会有这样的需求，比如一个系统即是管理系统同时也行第三方系统提供服务，可能登陆管理系统需要一套账号体系，为第三方系统提供服务需要另外一套账号体系。
+在"接入用户数据"一节我们用ShiroAccountProvider账号数据提供者接口为有状态鉴权提供账号数据，无状态鉴权默认也是使用这个接口来获取鉴权数据。但是如果您想要无状态鉴权使用独立的账号数据也是可以的，不排除会有这样的需求，比如一个系统即是管理系统同时也行第三方系统提供服务，可能登陆管理系统需要一套账号体系，为第三方系统提供服务需要另外一套账号体系，另外我们在配置文件中的属性hmac-secret-key和jwt-secret-key都是全局秘钥
 
 实现ShiroStatelessAccountProvider
 ```
