@@ -95,25 +95,26 @@ HMAC由于在生成摘要时混入了时间戳(毫秒精度)即使请求的内�
 基于缓存的方式就是每次认证完成后将摘要放入缓存，再有请求到来先到缓存中查看是否存在相同的摘要，如果存在则不予认证通过，就是我们通常所说的阅后即焚。这种处理的方式显然比第一种要安全多了，但是对缓存的负载会加大。如果不是对安全性有较高的要求还是推荐使用第一种。
 
 ### 无状态鉴权的账号数据：
-在"接入用户数据"一节我们用ShiroAccountProvider账号数据提供者接口为有状态鉴权提供账号数据，无状态鉴权默认也是使用这个接口来获取鉴权数据。但是如果您想要无状态鉴权使用独立的账号数据也是可以的，不排除会有这样的需求，比如一个系统即是管理系统同时也行第三方系统提供服务，可能登陆管理系统需要一套账号体系，为第三方系统提供服务需要另外一套账号体系，另外我们在配置文件中的属性hmac-secret-key和jwt-secret-key都是全局秘钥
+在"接入用户数据"一节我们用ShiroAccountProvider账号数据提供者接口为有状态鉴权提供账号数据，无状态鉴权默认也是使用这个接口来获取鉴权数据。但是如果您想要无状态鉴权使用独立的账号数据也是可以的，不排除会有这样的需求，比如一个系统即是管理系统同时也行第三方系统提供服务，可能登陆管理系统需要一套账号体系，为第三方系统提供服务需要另外一套账号体系，另外我们在配置文件中的属性hmac-secret-key和jwt-secret-key都是全局秘钥，如果您想要每个无状态鉴权账号都使用自己独立的秘钥，也需要实现这个接口。
 
-实现ShiroStatelessAccountProvider
+实现ShiroStatelessAccountProvider:
 ```
 @Service
 public class StatelessAccountProviderImpl implements ShiroStatelessAccountProvider{
 	
+        // API客户端管理
 	@Autowired
 	private ApiClientService apiClientService;
 	
 	/**
 	 * 检查账号是否正常
-	 * 如果返回false或抛出AuthenticationException则不予通过认证
+	 * 如果返回false或抛出AuthenticationException则说明账号异常，不予通过认证。
 	 */
 	public boolean checkAccount(String appId) throws AuthenticationException{
 		return apiClientService.isLocked(appId);
 	}
 	/**
-	 * 获取客户端的签名私钥,如果客户端没有私钥返回空，则使用全局秘钥
+	 * 获取客户端的签名私钥,如果客户端没有自己的秘钥返回空，则使用全局秘钥
 	 */
 	public String loadAppKey(String appId){
 		return apiClientService.getAppKey(appId);
@@ -133,6 +134,33 @@ public class StatelessAccountProviderImpl implements ShiroStatelessAccountProvid
 }
 ```
 
+修改配置适配器DemoShiroConfiguration：
+```
+@Configuration
+public class DemoShiroConfiguration extends JsetsShiroConfigurationAdapter{
+    // 账号信息提供者实现
+    @Autowired
+    private ShiroAccountProviderImpl shiroAccountProvider;
+    // 无状态鉴权账号信息提供者实现
+    @Autowired
+    private StatelessAccountProviderImpl statelessAccountProvider;
+    // 密码错误次数超限处理器实现
+    @Autowired
+    private PasswdRetryLimitHandlerImpl passwdRetryLimitHandler;
+    @Override
+    protected void configure(SecurityManagerConfig securityManager) {
+        // 设置账号信息提供者实现
+        securityManager.setAccountProvider(this.shiroAccountProvider);
+        // 设置密码错误次数超限处理器实现
+        securityManager.setPasswdRetryLimitHandler(this.passwdRetryLimitHandler);
+	// 无状态鉴权账号信息提供者实现，如果不设置此项无状态鉴权默认使用this.shiroAccountProvider
+	securityManager.setStatelessAccountProvider(statelessAccountProvider);
+    }
+    @Override
+    protected void configure(FilterChainConfig filterChain) {}
+}
+```
+这样设置之后，有状态鉴权就使用shiroAccountProvider来获取账号数据，无状态鉴权就使用statelessAccountProvider来获取账号数据，如果不进行setStatelessAccountProvider操作，则有状态鉴权和无状态鉴权都使用shiroAccountProvider获取账号数据。
 
 
 
