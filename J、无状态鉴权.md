@@ -162,6 +162,16 @@ public class DemoShiroConfiguration extends JsetsShiroConfigurationAdapter{
 ```
 这样设置之后，有状态鉴权就使用shiroAccountProvider来获取账号数据，无状态鉴权就使用statelessAccountProvider来获取账号数据，如果不进行setStatelessAccountProvider操作，则有状态鉴权和无状态鉴权都使用shiroAccountProvider获取账号数据。
 
+### HMAC摘要和JWT令牌使用使用场景：
+推荐使用HMAC进行鉴权场景：
+
+![HMAC鉴权推荐使用场景](http://upload-images.jianshu.io/upload_images/2897315-0644cadce4fc3587.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+推荐使用JWT鉴权的场景：
+
+![JWT鉴权推荐场景](http://upload-images.jianshu.io/upload_images/2897315-49510965b7fb04a4.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+
+
 
 
 
