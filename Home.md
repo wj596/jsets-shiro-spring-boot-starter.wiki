@@ -20,6 +20,6 @@
 
 #### [10、无状态鉴权](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/J%E3%80%81%E6%97%A0%E7%8A%B6%E6%80%81%E9%89%B4%E6%9D%83?_blank)
 
-#### [11、动态URL过滤](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/K%E3%80%81%E5%8A%A8%E6%80%81URL%E8%BF%87%E6%BB%A4?_blank)
+#### [11、动态URL过滤](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/K%E3%80%81%E5%8A%A8%E6%80%81URL%E8%BF%87%E6%BB%A4%E8%A7%84%E5%88%99?_blank)
 
 #### [12、扩展接口](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/L%E3%80%81%E6%89%A9%E5%B1%95%E6%8E%A5%E5%8F%A3?_blank)
