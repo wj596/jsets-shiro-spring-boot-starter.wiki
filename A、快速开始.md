@@ -6,6 +6,11 @@
     <version>0.0.1</version>
 </dependency>
 ```
+由于还没有maven坐标您可以下载源码自行编译或者直接下载jar包然后上传至本地仓库。
+
+#### [https://github.com/wj596/jsets-shiro-spring-boot-starter/blob/master/bin/jsets-shiro-spring-boot-starter-1.0.0.jar?_blank)
+
+
 ### application.properties中添加：
 ```
 ###jsets-shiro配置
