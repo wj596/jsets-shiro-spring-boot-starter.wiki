@@ -23,22 +23,22 @@ public class PasswdRetryLimitHandlerImpl implements PasswdRetryLimitHandler{
 ```
 PasswdRetryLimitHandler是一个回调接口，如果密码输入错误次数到达passwd-max-retries设置的阈值，将会调用这个接口的实现类，如果应用系统没有实现或者注入这个接口，则passwd-max-retries的设置无效。
 
-### 修改配置适配器DemoShiroConfiguration：
+### 修改配置适配器ApplicationSecurityConfig：
 ```
 @Configuration
-public class DemoShiroConfiguration extends JsetsShiroConfigurationAdapter{
+public class ApplicationSecurityConfig extends JsetsShiroConfigurationAdapter{
     // 账号信息提供者实现
     @Autowired
-    private ShiroAccountProviderImpl shiroAccountProvider;
+    private AccountProviderImpl accountProviderImpl;
     // 密码错误次数超限处理器实现
     @Autowired
-    private PasswdRetryLimitHandlerImpl passwdRetryLimitHandler;
+    private PasswdRetryLimitHandlerImpl passwdRetryLimitHandlerImpl;
     @Override
     protected void configure(SecurityManagerConfig securityManager) {
         // 设置账号信息提供者实现
-        securityManager.setAccountProvider(this.shiroAccountProvider);
+        securityManager.setAccountProvider(this.accountProviderImpl);
         // 设置密码错误次数超限处理器实现
-        securityManager.setPasswdRetryLimitHandler(this.passwdRetryLimitHandler);
+        securityManager.setPasswdRetryLimitHandler(this.passwdRetryLimitHandlerImpl);
     }
     @Override
     protected void configure(FilterChainConfig filterChain) {}
