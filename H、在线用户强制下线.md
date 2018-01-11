@@ -10,19 +10,15 @@ jsets.shiro.force-logout-url=/force_logout
 @Controller
 @RequestMapping("/online")
 public class OnlineAction {
-    // jsets-shiro组件提供的， 安全功能聚合服务
-    @Autowired
-    private ShiroSecurityService shiroSecurityService;
-	
     /**
      * 当前在线用户
      */
     @RequestMapping("/list")
     public String list(Model model) {
     	// 当前存活的Session数量
-    	int onlineCount = this.shiroSecurityService.getActiveSessionCount();
+    	int onlineCount = ShiroUtils.getActiveSessionCount();
     	// 当前存活的Session列表
-    	List<Session> activeSessions = this.shiroSecurityService.getActiveSessions();
+    	List<Session> activeSessions = ShiroUtils.getActiveSessions();
     	// 包装OnlineUserVo
     	List<OnlineUserVo> onlineUsers = Lists.newArrayList();
     	// 包装代码见DEMO
@@ -36,7 +32,7 @@ public class OnlineAction {
      */
     @RequestMapping("/do_force_fogout")
     public String doForceLogout(@RequestParam(name="sessionId") String sessionId) {
-    	this.shiroSecurityService.forceLogout(sessionId);
+    	ShiroUtils.forceLogout(sessionId);
         return "redirect:/online/list";
     }
 }
