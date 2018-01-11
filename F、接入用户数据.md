@@ -1,18 +1,17 @@
+认证（Authentication）即证明您是账号表示的那个人，基于form的认证中使用口令(密码)，rest api认证中使用令牌(token)。认证的过程需要账号数据，这个数据至少包含两个元素：账号(用户名)、密码，jsets-shiro-spring-boot-starter中使用Account接口表示账号数据、使用ShiroAccountProvider接口为鉴权操作提供Account数据，通过这个接口您可以从数据库、文件、LDAP、远程服务等各种渠道获取认证数据。
+
 ### 实现Account接口：
 ```
 @Entity
 @Table(name="t_user")
 public class UserEntity implements Account{
-
 	private static final long serialVersionUID = 1L;
-
 	// 状态-删除
 	public final static Short USER_STATUS_OK = 1;
 	// 状态-锁定
 	public final static Short USER_STATUS_LOCKED = 2;
 	// 状态-删除
 	private final static Short USER_STATUS_DELETED = 9;
-	
 	@Id
 	@GeneratedValue(generator=IdGenerators.UUID)
 	private String id;// 主键 uuid
@@ -20,7 +19,6 @@ public class UserEntity implements Account{
 	private String password; // 密码
         private String userName; // 用户姓名
         private Short status;//状态    1:正常、2：锁定、9：删除
-
         @Override
 	public String getAccount() {
 		return account;
@@ -33,12 +31,11 @@ public class UserEntity implements Account{
         //省略其余 getters and setters ... ...
 }
 ```
-org.jsets.shiro.model.Account是组件的账号接口，只有两个方法getAccount获取用户账号，getPassword获取用户密码。
 
 ### 实现ShiroAccountProvider接口：
 ```
 @Service
-public class ShiroAccountProviderImpl implements ShiroAccountProvider {
+public class AccountProviderImpl implements ShiroAccountProvider {
 
 	@Autowired
 	private UserService userService;
@@ -80,29 +77,26 @@ public class ShiroAccountProviderImpl implements ShiroAccountProvider {
 	}
 }
 ```
-org.jsets.shiro.service.ShiroAccountProvider为账号信息提供者接口，将应用系统的鉴权数据提供给安全组件使用。
-
-### 继承JsetsShiroConfigurationAdapter：
-
+### 继承JsetsShiroConfigurationAdapter以扩展、定制鉴权组件：
 ```
 @Configuration
-public class DemoShiroConfiguration extends JsetsShiroConfigurationAdapter{
+public class ApplicationSecurityConfig extends JsetsShiroConfigurationAdapter{
 
 	// 账号信息提供者实现
 	@Autowired
-	private ShiroAccountProviderImpl shiroAccountProvider;
+	private AccountProviderImpl accountProviderImpl;
 	@Override
 	protected void configure(SecurityManagerConfig securityManager) {
 		// 设置账号信息提供者实现
-		securityManager.setAccountProvider(this.shiroAccountProvider);
+		securityManager.setAccountProvider(this.accountProviderImpl);
 	}
 	@Override
 	protected void configure(FilterChainConfig filterChain) {
 	}
 }
 ```
-org.jsets.shiro.config.JsetsShiroConfigurationAdapter为ShiroConfiguration的适配器，提供给应用系统进行各种设置的适配和扩展。
-配置密码相关属性：
+
+您可以自行设置密码的加密方式，相关配置如下：
 ```
 #密码加密算法,不配置默认MD5
 jsets.shiro.passwd-alg=MD5
@@ -111,22 +105,19 @@ jsets.shiro.passwd-salt=ofaffadfev1234567--090swctewst
 #密码加密HASH次数,不配置默认2次
 jsets.shiro.passwd-iterations=2
 ```
-### 账号密码加密存储：
 
+为了保证认证成功，请保证密码加密存储时的加密口径(算法、HASH盐、HASH次数)和认证时的加密口径一直：
 ```
 @Service
 public class UserService {
 	@Autowired
 	private JdbcEnhance jdbcEnhance;
-        // jsets-shiro组件提供的安全功能聚合服务
-	@Autowired
-	private ShiroSecurityService shiroSecurityService;
 	
 	@Transactional
 	public void save(UserEntity user){
 		if(Strings.isNullOrEmpty(user.getId())){
-			// 密码明文加密存储
-			user.setPassword(shiroSecurityService.password(user.getPassword()));
+			// 密码明文加密存储，使用ShiroUtils工具会使用您在配置文件中设置的加密算法、HASH盐、HASH次数
+			user.setPassword(ShiroUtils.password(user.getPassword()));
 			jdbcEnhance.insert(user);
 		} else {
 			jdbcEnhance.update(user);
@@ -135,6 +126,4 @@ public class UserService {
     // 省略其余方法	
 }
 ```
-
-使用shiroSecurityService.password()方法将明文密码加密后存储，保证存储用户密码时使用的加密口径(HASH算法、HASH盐值、HASH次数)与认证时使用的加密口径一致。
 
