@@ -61,6 +61,14 @@ public class IndexAction {
 <!-- 认证信息 -->
 <font color="red">${Request["shiro_auth_message"]!}</font>
 ```
+### 创建主页index.html：
+```
+<div class="body">
+欢迎您：${Session.shiro_current_user.account!}
+<br>
+退出：<a href="${ctx}/logout">退了</a>
+</div>
+```
 ### Application启动类中添加@EnableJsetsShiro注解：
 
 ```
@@ -72,13 +80,11 @@ public class Application{
 	}
 }
 ```
-启动springboot应用，在控制台会打印出组件预置的体验账号和密码，使用这个账号和密码就可以登陆系统了。
+
+
+启动springboot应用，控制台会打印出组件预置的体验账号和密码：
 
 ![控制台体验账号](http://upload-images.jianshu.io/upload_images/2897315-801dddfc763851ea.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
 
-退出登陆只需添加一个跳转，如下：
-```
-<a href="${ctx}/logout">退了</a>
-```
-
+使用这个账号和密码就可以登陆系统了。
 
