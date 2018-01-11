@@ -103,8 +103,6 @@ public class UserService {
 	private JdbcEnhance jdbcEnhance;
 	@Autowired
 	private UserRoleService userRoleService;
-	@Autowired
-	private ShiroSecurityService shiroSecurityService;
         /**
 	 * 保存用户信息
 	 */
@@ -128,7 +126,7 @@ public class UserService {
 				userRoleService.save(userRole);
 			}
 			// 清除该用户的认证和授权信息缓存
-			shiroSecurityService.clearAuthCache(user.getAccount());
+			ShiroUtils.clearAuthCache(user.getAccount());
 		}
 	}
 	/**
@@ -141,7 +139,7 @@ public class UserService {
 						.WHERE("ACCOUNT = ?"), 
 					status,account);
 		// 清除该用户的认证和授权信息缓存
-		shiroSecurityService.clearAuthCache(account);
+		ShiroUtils.clearAuthCache(user.getAccount());
 	}
 
         // 其余操作参见jsets-shiro-demo
