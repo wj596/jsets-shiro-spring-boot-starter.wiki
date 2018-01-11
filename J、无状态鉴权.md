@@ -15,6 +15,10 @@ HMAC鉴权相关配置属性：
 ```
 #是否启用HMAC鉴权，不配置默认不启用
 jsets.shiro.hmac-enabled=true
+#是否启用HMAC鉴权，不配置默认不启用
+jsets.shiro.hmac-enabled=true
+#是否启用HMAC签名即时销毁，不配置默认不启用
+#jsets.shiro.hmac-burn-enabled=true
 #HMAC签名算法,不配置默认HmacMD5,hmac-enabled=true时此项有用
 #jsets.shiro.hmac-alg=HmacMD5
 #HMAC签名全局秘钥,hmac-enabled=true时此项有用
@@ -51,6 +55,8 @@ JWT URL鉴权配置属性：
 ```
 #是否启用JWT鉴权，不配置默认不启用
 jsets.shiro.jwt-enabled=true
+#是否启用JWT令牌即时销毁，不配置默认不启用,jwt-enabled=true时此项有用
+#jsets.shiro.jwt-burn-enabled=true
 #JWT签名签名全局秘钥,jwt-enabled=true时此项有用
 jsets.shiro.jwt-secret-key=ofaffadfev1234567--090swctewst
 ```
@@ -65,7 +71,7 @@ jsets.shiro.filte-rules[6]=/restApi2/**-->jwt
 ### HMAC摘要和JWT令牌生成工具：
  [CryptoUtil](https://github.com/wj596/jsets-shiro-spring-boot-starter/blob/master/src/main/java/org/jsets/shiro/util/CryptoUtil.java?_blank)  
 
-如果您要在客户端生成HMAC摘要，使用这个工具类中的hmacDigest(String plaintext,String secretKey,String algName)放，其中algName属性为算法名称，可以使用类中的常量：
+如果您要在客户端或第三放系统生成HMAC摘要，使用这个工具类中的hmacDigest(String plaintext,String secretKey,String algName)放，其中algName属性为算法名称，可以使用类中的常量：
 ```	
 // HMAC 加密算法名称
 public static final String HMAC_MD5 = "HmacMD5";// 128位
@@ -73,6 +79,9 @@ public static final String HMAC_SHA1 = "HmacSHA1";// 126位
 public static final String HMAC_SHA256 = "HmacSHA256";// 256位
 public static final String HMAC_SHA512 = "HmacSHA512";// 512位
 ```
+请保证秘钥和加密算法和验证端一致。
+
+
 
 如果您要在客户端或第三放系统(令牌签发方)生成JWT令牌，先在系统中引入jjwt包：
 ```
@@ -82,7 +91,7 @@ public static final String HMAC_SHA512 = "HmacSHA512";// 512位
     <version>0.9.0</version>
 </dependency>
 ```
-然后使用这个工具类中的issueJwt()方法，进行令牌签发。
+然后使用这个工具类中的issueJwt()方法，进行令牌签发，请保证秘钥和验证端一致。
 
 ### 无状态鉴权的响应状态：
 在"ajax响应"一节中我们用401状态响应未登陆，用403状态响应未授权，无状态鉴权的响应状态和JSON消息与其一致。
@@ -90,12 +99,19 @@ public static final String HMAC_SHA512 = "HmacSHA512";// 512位
 ### 重放攻击：
 所谓重放攻击是指攻击者发送一个目的主机已接收过的包，来达到欺骗系统的目的，主要用于身份认证过程，破坏认证的正确。我们主要是通过时间戳和缓存两种方式来处理。
 
-HMAC由于在生成摘要时混入了时间戳(毫秒精度)即使请求的内容一样，每次生成的摘要内容也不一样，根据上面HMAC hmac-period属性的配置(默认是60秒)，计算出这个时间戳距离验签时间是否在这个范围内，如果不在就视为失效。JWT的荷载信息中有个exp属性，这个就是JWT的有效期，同样在验签时如果过了有效期也视为令牌失效。
+HMAC签名由于在生成摘要时混入了时间戳(毫秒精度)即使请求的内容一样，每次生成的摘要内容也不一样，所以具备了一次性消费的特性。验证端在验签时会根据上面hmac-period属性的配置(默认是60秒)计算出这个签名生成的时间距离验签时间是否在这个范围内，如果不在就视为失效。JWT的荷载信息中有个exp属性，这个是JWT的有效期，同样在验签时如果过了有效期也视为令牌失效。
 
-基于缓存的方式就是每次认证完成后将摘要放入缓存，再有请求到来先到缓存中查看是否存在相同的摘要，如果存在则不予认证通过，就是我们通常所说的阅后即焚。这种处理的方式显然比第一种要安全多了，但是对缓存的负载会加大。如果不是对安全性有较高的要求还是推荐使用第一种。
+基于缓存的方式就是每次验证完成后将签名或令牌ID放入缓存，下次验证时先到缓存中查看是否存在相同的签名或令牌ID，如果存在则视签名和令牌为作废的，不管HMAC和JWT设置的有效期是多少，每个签名或令牌只能使用一次，就是我们通常所说的阅后即焚。您可以在配置文件中启用：
+```
+#是否启用HMAC签名即时销毁，不配置默认不启用
+#jsets.shiro.hmac-burn-enabled=true
+#是否启用JWT令牌即时销毁，不配置默认不启用,jwt-enabled=true时此项有用
+#jsets.shiro.jwt-burn-enabled=true
+```
+这种处理的方式显然比第一种要安全多了，但是对内存的负载会加大，所以只有您使用的缓存是ehcache或者redis时启用burn-enabled才有效，如果不是对安全性有较高的要求还是推荐使用第一种。
 
 ### 无状态鉴权的账号数据：
-在"接入用户数据"一节我们用ShiroAccountProvider账号数据提供者接口为有状态鉴权提供账号数据，无状态鉴权默认也是使用这个接口来获取鉴权数据。但是如果您想要无状态鉴权使用独立的账号数据也是可以的，不排除会有这样的需求，比如一个系统即是管理系统同时也行第三方系统提供服务，可能登陆管理系统需要一套账号体系，为第三方系统提供服务需要另外一套账号体系，另外我们在配置文件中的属性hmac-secret-key和jwt-secret-key都是全局秘钥，如果您想要每个无状态鉴权账号都使用自己独立的秘钥，也需要实现这个接口。
+在"接入用户数据"一节我们用ShiroAccountProvider账号数据提供者接口为有状态鉴权提供账号数据，无状态鉴权默认也是使用这个接口来获取鉴权数据。但是如果您想要无状态鉴权使用独立的账号数据也是可以的，不排除会有这样的需求，比如一个系统即是管理系统同时也行第三方系统提供服务，可能登陆管理系统需要一套账号体系，为第三方系统提供服务需要另外一套账号体系，另外我们在配置文件中的属性hmac-secret-key和jwt-secret-key都是全局秘钥，如果您想要每个无状态鉴权账号都使用自己独立的秘钥，可以使用ShiroStatelessAccountProvider为无状态鉴权提供数据。
 
 实现ShiroStatelessAccountProvider:
 ```
@@ -114,7 +130,9 @@ public class StatelessAccountProviderImpl implements ShiroStatelessAccountProvid
 		return apiClientService.isLocked(appId);
 	}
 	/**
-	 * 获取客户端的签名私钥,如果客户端没有自己的秘钥返回空，则使用全局秘钥
+	 * 获取客户端的签名私钥
+         * 如果您要使用全局秘钥，即属性中配置的hmac-secret-key、jwt-secret-key此方法返回null。
+         * 如果您要使用各账号自己的秘钥，不要在属性中配置的hmac-secret-key、jwt-secret-key
 	 */
 	public String loadAppKey(String appId){
 		return apiClientService.getAppKey(appId);
@@ -134,13 +152,13 @@ public class StatelessAccountProviderImpl implements ShiroStatelessAccountProvid
 }
 ```
 
-修改配置适配器DemoShiroConfiguration：
+修改配置适配器ApplicationSecurityConfig：
 ```
 @Configuration
-public class DemoShiroConfiguration extends JsetsShiroConfigurationAdapter{
+public class ApplicationSecurityConfig extends JsetsShiroConfigurationAdapter{
     // 账号信息提供者实现
     @Autowired
-    private ShiroAccountProviderImpl shiroAccountProvider;
+    private AccountProviderImpl accountProviderImpl;
     // 无状态鉴权账号信息提供者实现
     @Autowired
     private StatelessAccountProviderImpl statelessAccountProvider;
@@ -150,11 +168,11 @@ public class DemoShiroConfiguration extends JsetsShiroConfigurationAdapter{
     @Override
     protected void configure(SecurityManagerConfig securityManager) {
         // 设置账号信息提供者实现
-        securityManager.setAccountProvider(this.shiroAccountProvider);
+        securityManager.setAccountProvider(this.accountProviderImpl);
         // 设置密码错误次数超限处理器实现
         securityManager.setPasswdRetryLimitHandler(this.passwdRetryLimitHandler);
 	// 无状态鉴权账号信息提供者实现，如果不设置此项无状态鉴权默认使用this.shiroAccountProvider
-	securityManager.setStatelessAccountProvider(statelessAccountProvider);
+	securityManager.setStatelessAccountProvider(this.statelessAccountProvider);
     }
     @Override
     protected void configure(FilterChainConfig filterChain) {}
