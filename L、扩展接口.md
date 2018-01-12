@@ -1,9 +1,9 @@
-组件的扩展是通过JsetsShiroConfigurationAdapter实现的
+组件的扩展是通过JsetsShiroConfigurationAdapter实现的，这是一个适配类。
 
 实现JsetsShiroConfigurationAdapter：
 ```
 @Configuration
-public class DemoShiroConfiguration extends JsetsShiroConfigurationAdapter{
+public class ApplicationSecurityConfig extends JsetsShiroConfigurationAdapter{
     @Override
     protected void configure(SecurityManagerConfig securityManager) {
         // 设置账号信息提供者
