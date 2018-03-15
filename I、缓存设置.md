@@ -1,19 +1,19 @@
-组件中提供三种缓存类型，分别是内存缓存(基于ConcurrentHashMap)、ehcache缓存、redis缓存(基于spring-boot-starter-data-redis)，默认使用内存缓存。
+组件默认使用内存缓存基于ConcurrentHashMap实现的。
+
+如果您的项目中使用了Spring缓存(在配置类或者启动类上添加了@EnableCaching注解)，则会使用Spring缓存。
+
+Spring默认的缓存是guava，如果检测到类路径下有ehcache.xml会自动启用ehcache缓存；
+如果类路径下没有ehcache.xml而在application.x(y)ml中有spring.redis的配置则启用redis缓存。
 
 ### 缓存相关配置属性：
 ```
-#是否启用ehcache缓存，不配置默认不启用
-#jsets.shiro.ehcache-enabled=true
-#ehcache缓存配置文件，jsets.shiro.ehcache-enabled=true时此项有用
-#jsets.shiro.ehcache-config-file=classpath:ehcache.xml
-#是否启用redis缓存(依赖spring-boot-starter-data-redis),不配置默认不启用
-#jsets.shiro.redis-enabled=true
 #是否启用认证\授权数据缓存，不配置默认不启用
 jsets.shiro.auth-cache-enabled=true
 ```
+auth-cache-enabled启用后会将用户的认证信息、用户的授权信息进行缓存，以后使用这些数据会优先从缓存中获取。比如要访问一个URL，shiro需要判断您是否有权限访问这个URL，此时就行需要查询用户的角色，auth-cache-enabled启用了从缓存中查询角色，没启用则从数据库中查询用户角色。
 
 ### ehcache
-如果启用ehcache缓存需要指定ehcache配置文件ehcache.xml的存储位置ehcache-config-file，ehcache.xml配置如下：
+单机部署的项目建议使用ehcache，简单方便，如果使用ehcache缓存，推荐在ehcache.xml中添加配置如下：
 ```
 <?xml version="1.0" encoding="UTF-8"?>
 <ehcache>
@@ -76,22 +76,9 @@ jsets.shiro.auth-cache-enabled=true
 </ehcache>
 ```
 ### redis
-如果启用redis缓存，请确保pom中添加了spring-boot-starter-data-redis依赖，redis配置如下：
-```
-###spring-boot-redis单机配置
-spring.redis.database=0  
-spring.redis.host=localhost
-spring.redis.port=6379  
-spring.redis.password= root
-spring.redis.pool.max-active=8  
-spring.redis.pool.max-wait=-1  
-spring.redis.pool.max-idle=8  
-spring.redis.pool.min-idle=0  
-spring.redis.timeout=0
-###spring-boot-redis集群配置
-#spring.redis.cluster.nodes=(IP:端口)、(IP:端口)、(IP:端口)、(IP:端口)(IP:端口)、(IP:端口)
-#spring.redis.cluster.max-redirects=5 
-```
+集群部署的项目建议使用redis，集群共享方便
+
+
 ### 认证授权信息缓存
 如果开启了认证/授权数据缓存jsets.shiro.auth-cache-enabled=true，请确保用户认证相关信息、用户授权相关信息发生改变时要进行缓存刷新，否则这些变更只能等到用户下次登陆时才能在系统中体现。
 
