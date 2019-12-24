@@ -1,23 +1,13 @@
-### 启用验证码验证配置：
+### 验证码配置：
 
 ```
-###jsets-shiro配置
-#是否启用验证码验证,不配置默认不启用
-jsets.shiro.jcaptcha-enable=true
-#登陆页面
-jsets.shiro.login-url=/login
-#登陆成功页面
-jsets.shiro.login-success-url=/index
-#无权限页面
-jsets.shiro.unauthorized-url=/unauthorized
-#基本静态过滤规则
-jsets.shiro.filte-rules[0]=/assets/**-->anon
-jsets.shiro.filte-rules[1]=/login/**-->authc
-jsets.shiro.filte-rules[2]=/logout/**-->logout
-jsets.shiro.filte-rules[3]=/**-->user
+#jsets-shiro配置
+jsets:
+  shiro:
+    jcaptcha-enable: true #是否启用验证码验证,不配置默认不启用
 ```
 
-### 修改登陆页面：
+### 页面：
 ```
 <form class="login-form" action="${ctx}/login" method="post">
     <div class="form-item">
