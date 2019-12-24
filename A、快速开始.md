@@ -15,19 +15,16 @@
 
 ### application.properties中添加：
 ```
-###jsets-shiro配置
-#登陆页面
-jsets.shiro.login-url=/login
-#登陆成功页面
-jsets.shiro.login-success-url=/index
-#忽略拦截的URL,静态资源
-jsets.shiro.filte-rules[0]=/assets/**-->anon
-#登陆
-jsets.shiro.filte-rules[1]=/login/**-->authc
-#退出
-jsets.shiro.filte-rules[2]=/logout/**-->logout
-#所有路径，断言session中存在用户
-jsets.shiro.filte-rules[3]=/**-->user
+#jsets-shiro配置
+jsets:
+  shiro:
+    login-url: /login #登陆地址
+    login-success-url: /index #登陆成功后,跳转的页面
+    filte-rules: # 过滤规则
+      - /assets/**-->anon  # anon 表示不进行鉴权
+      - /login/**-->authc # 表示满足'/login/**'的地址使用authc(登录)过滤器
+      - /logout/**-->logout # 表示满足'/logout/**'的地址使用logout(登出)过滤器
+      - /**-->user  #表示满足'/**'的地址使用user(是否登录)过滤器
 ```
 ### 创建Controller：
 ```
