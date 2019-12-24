@@ -13,6 +13,8 @@ jsets:
 ```
 keep-one-enabled属性为true并且应用了keepOne过滤，使得一个账号只允许被在一个人登录。
 
-用户被踢出后的效果：
+
+
+用户被拒绝效果：
 
 ![当前用户被踢出](https://github.com/wj596/shares/blob/master/jsets-shiro-spring-boot-starter/keepone1.png)
