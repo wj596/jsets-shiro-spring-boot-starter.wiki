@@ -13,7 +13,7 @@
 #### [jsets-shiro-spring-boot-starter-1.1.0.jar](https://github.com/wj596/packages/blob/master/jsets-shiro-spring-boot-starter-1.1.0.jar?_blank)
 
 
-### application.properties中添加：
+### application.yml中添加：
 ```
 #jsets-shiro配置
 jsets:
