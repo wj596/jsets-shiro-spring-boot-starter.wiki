@@ -101,11 +101,14 @@ public class MyCaptchaService implements CaptchaProvider {
 }
 ```
 
-配置这个实现： 
+### 配置ShiroCustomizer
 ```
 @Configuration
 public class ApplicationConfig{
 
+	// 账号数据提供服务
+	@Autowired
+	private AccountProviderImpl accountProviderImpl;
 	// 自定义的验证码实现
 	@Autowired
 	private MyCaptchaService myCaptchaService;
@@ -113,7 +116,10 @@ public class ApplicationConfig{
 	@Bean
 	public ShiroCustomizer shiroCustomizer() {
 		ShiroCustomizer customizer = new ShiroCustomizer();
-		customizer.setCaptchaProvider(myCaptchaService);// 设置验证码实现
+		// 设置账号数据提供服务
+		customizer.setShiroAccountProvider(accountProviderImpl); 
+		// 设置验证码实现
+		customizer.setCaptchaProvider(myCaptchaService);
 		return customizer;
 	}
 	
