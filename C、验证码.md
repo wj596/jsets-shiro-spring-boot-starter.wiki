@@ -36,4 +36,4 @@ jsets:
 
 验证码错误效果：
 
-![验证码错误提示](http://upload-images.jianshu.io/upload_images/2897315-7dde3d761c294ce6.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+![验证码错误提示](https://github.com/wj596/shares/blob/master/jsets-shiro-spring-boot-starter/yzm2.png)
