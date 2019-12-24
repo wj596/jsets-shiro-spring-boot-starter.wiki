@@ -1,9 +1,8 @@
-认证（Authentication）即证明您是账号表示的那个人，基于form的认证中使用口令(密码)，rest api认证中使用令牌(token)。认证的过程需要账号数据，这个数据至少包含两个元素：账号(用户名)、密码，jsets-shiro-spring-boot-starter中使用Account接口表示账号数据、使用ShiroAccountProvider接口为鉴权操作提供Account数据，通过这个接口您可以从数据库、文件、LDAP、远程服务等各种渠道获取认证数据。
+支持从数据库、文件、LDAP、远程服务等渠道获取用户（认证）数据
 
 ### 实现Account接口：
 ```
-@Entity
-@Table(name="t_user")
+@TableName("t_user")
 public class UserEntity implements Account{
 	private static final long serialVersionUID = 1L;
 	// 状态-删除
@@ -12,13 +11,12 @@ public class UserEntity implements Account{
 	public final static Short USER_STATUS_LOCKED = 2;
 	// 状态-删除
 	private final static Short USER_STATUS_DELETED = 9;
-	@Id
-	@GeneratedValue(generator=IdGenerators.UUID)
-	private String id;// 主键 uuid
+
+	private String id;// 主键
 	private String account; // 账号
 	private String password; // 密码
         private String userName; // 用户姓名
-        private Short status;//状态    1:正常、2：锁定、9：删除
+        private Integer status;//状态    1:正常、2：锁定、9：删除
         @Override
 	public String getAccount() {
 		return account;
@@ -77,7 +75,8 @@ public class AccountProviderImpl implements ShiroAccountProvider {
 	}
 }
 ```
-### 继承JsetsShiroConfigurationAdapter以扩展、定制鉴权组件：
+
+### 
 ```
 @Configuration
 public class ApplicationSecurityConfig extends JsetsShiroConfigurationAdapter{
