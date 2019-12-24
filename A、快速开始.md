@@ -10,7 +10,7 @@
 ```
 由于还没有maven坐标您可以将载源下载到本地或者直接下载jar包然后上传至本地仓库。
 
-#### [jsets-shiro-spring-boot-starter-1.0.0.jar](https://github.com/wj596/packages/blob/master/jsets-shiro-spring-boot-starter-1.1.0.jar?_blank)
+#### [jsets-shiro-spring-boot-starter-1.1.0.jar](https://github.com/wj596/packages/blob/master/jsets-shiro-spring-boot-starter-1.1.0.jar?_blank)
 
 
 ### application.properties中添加：
