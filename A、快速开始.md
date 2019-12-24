@@ -1,14 +1,16 @@
+创建springboot应用
+
 ### pom.xml中添加：
 ```
 <dependency>
     <groupId>org.jsets</groupId>
     <artifactId>jsets-shiro-spring-boot-starter</artifactId>
-    <version>0.0.1</version>
+    <version>1.1.0</version>
 </dependency>
 ```
-由于还没有maven坐标您可以下载源码自行编译或者直接下载jar包然后上传至本地仓库。
+由于还没有maven坐标您可以将载源下载到本地或者直接下载jar包然后上传至本地仓库。
 
-#### [jsets-shiro-spring-boot-starter-1.0.0.jar](https://github.com/wj596/packages/blob/master/jsets-shiro-spring-boot-starter-1.0.0.jar?_blank)
+#### [jsets-shiro-spring-boot-starter-1.0.0.jar](https://github.com/wj596/packages/blob/master/jsets-shiro-spring-boot-starter-1.1.0.jar?_blank)
 
 
 ### application.properties中添加：
