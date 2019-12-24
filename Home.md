@@ -4,7 +4,7 @@
 
 #### [2、 ajax响应](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/B%E3%80%81ajax%E5%93%8D%E5%BA%94?_blank)
 
-#### [3、 启用验证码](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/C%E3%80%81%E5%90%AF%E7%94%A8%E9%AA%8C%E8%AF%81%E7%A0%81?_blank)
+#### [3、 验证码](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/C%E3%80%81%E5%90%AF%E7%94%A8%E9%AA%8C%E8%AF%81%E7%A0%81?_blank)
 
 #### [4、 记住我设置](https://github.com/wj596/jsets-shiro-spring-boot-starter/wiki/D%E3%80%81%E8%AE%B0%E4%BD%8F%E6%88%91%E8%AE%BE%E7%BD%AE?_blank)
 
