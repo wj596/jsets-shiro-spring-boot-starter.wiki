@@ -76,53 +76,22 @@ public class AccountProviderImpl implements ShiroAccountProvider {
 }
 ```
 
-### 
+### 配置ShiroCustomizer
 ```
 @Configuration
-public class ApplicationSecurityConfig extends JsetsShiroConfigurationAdapter{
+public class ApplicationConfig{
 
-	// 账号信息提供者实现
+	// 账号数据提供服务
 	@Autowired
 	private AccountProviderImpl accountProviderImpl;
-	@Override
-	protected void configure(SecurityManagerConfig securityManager) {
-		// 设置账号信息提供者实现
-		securityManager.setAccountProvider(this.accountProviderImpl);
-	}
-	@Override
-	protected void configure(FilterChainConfig filterChain) {
-	}
-}
-```
 
-您可以自行设置密码的加密方式，相关配置如下：
-```
-#密码加密算法,不配置默认MD5
-jsets.shiro.passwd-alg=MD5
-#密码加密HASH盐 ,不配置默认一组乱序数字
-jsets.shiro.passwd-salt=ofaffadfev1234567--090swctewst
-#密码加密HASH次数,不配置默认2次
-jsets.shiro.passwd-iterations=2
-```
-
-为了保证认证成功，请保证密码加密存储时的加密口径(算法、HASH盐、HASH次数)和认证时的加密口径一直：
-```
-@Service
-public class UserService {
-	@Autowired
-	private JdbcEnhance jdbcEnhance;
-	
-	@Transactional
-	public void save(UserEntity user){
-		if(Strings.isNullOrEmpty(user.getId())){
-			// 密码明文加密存储，使用ShiroUtils工具会使用您在配置文件中设置的加密算法、HASH盐、HASH次数
-			user.setPassword(ShiroUtils.password(user.getPassword()));
-			jdbcEnhance.insert(user);
-		} else {
-			jdbcEnhance.update(user);
-		}
+	@Bean
+	public ShiroCustomizer shiroCustomizer() {
+		ShiroCustomizer customizer = new ShiroCustomizer();
+		// 设置账号数据提供服务
+		customizer.setShiroAccountProvider(accountProviderImpl); 
+		return customizer;
 	}
-    // 省略其余方法	
 }
 ```
 
