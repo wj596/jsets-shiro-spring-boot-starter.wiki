@@ -1,4 +1,4 @@
-创建springboot应用
+创建springboot web 应用
 
 ### pom.xml中添加：
 ```
@@ -84,9 +84,13 @@ public class Application{
 ```
 
 
-启动springboot应用，控制台会打印出组件预置的体验账号和密码：
+启动springboot应用，使用用户名test,密码test就可以登录了。
 
-![控制台体验账号](http://upload-images.jianshu.io/upload_images/2897315-801dddfc763851ea.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+这仅仅是一个简单的快速体验DEMO，更完整的示例请参考：
 
-使用这个账号和密码就可以登陆系统了。
+#### [jsets-shiro-demo](https://github.com/wj596/jsets-shiro-demo?_blank)
+
+
+
+
 
