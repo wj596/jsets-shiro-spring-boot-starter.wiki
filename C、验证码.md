@@ -37,3 +37,71 @@ jsets:
 验证码错误效果：
 
 ![验证码错误提示](https://github.com/wj596/shares/blob/master/jsets-shiro-spring-boot-starter/yzm2.png)
+
+### 自定义验证码：
+
+实现CaptchaProvider接口
+
+```
+public interface CaptchaProvider {
+
+	/**
+	 * 生成验证码
+	 */
+	BufferedImage generateCaptcha(HttpServletRequest request);
+
+	/**
+	 * 验证码校验
+	 */
+	boolean validateCaptcha(HttpServletRequest request, String jcaptcha);
+}
+```
+
+如下面的示例，是一个纯数字的验证码实现：
+
+```
+@Service
+public class MyCaptchaService implements CaptchaProvider {
+
+	@Override
+	public BufferedImage generateCaptcha(HttpServletRequest request) {
+		return JCaptchaHolder.INSTANCE.getImageChallengeForID(request.getSession(true).getId());
+	}
+
+	@Override
+	public boolean validateCaptcha(HttpServletRequest request, String jcaptcha) {
+		try {
+			String captchaID = request.getSession().getId();
+			return JCaptchaHolder.INSTANCE.validateResponseForID(captchaID, jcaptcha);
+		} catch (CaptchaServiceException e) {
+			return false;
+		}
+	}
+
+	/**
+	 * 随机字符,纯数字
+	 */
+	private static final String ACCEPTED_CHARS = "1234567890";
+
+	/**
+	 * 验证码服务实例持有者
+	 */
+	private static class JCaptchaHolder {
+		private static final ImageCaptchaService INSTANCE = new DefaultManageableImageCaptchaService(
+				new FastHashMapCaptchaStore(),
+				new GenericCaptchaEngine(new GimpyFactory[] { new GimpyFactory(new RandomWordGenerator(ACCEPTED_CHARS),
+						new ComposedWordToImage(
+								new RandomFontGenerator(20, 20, new Font[] { new Font("Arial", 20, 20) }),
+								new UniColorBackgroundGenerator(90, 30, Color.white),
+								new NonLinearTextPaster(5, 5,
+										new RandomListColorGenerator(new Color[] { new Color(23, 170, 27),
+												new Color(220, 34, 11), new Color(23, 67, 172) })))) }),
+				180, 100000, 75000);
+	}
+}
+```
+
+
+
+
+
