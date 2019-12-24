@@ -32,7 +32,7 @@ jsets:
 
 验证码效果：
 
-![验证码效果](http://upload-images.jianshu.io/upload_images/2897315-4a25b0eb2adeede9.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+![验证码效果](https://github.com/wj596/shares/blob/master/jsets-shiro-spring-boot-starter/yzm1.png)
 
 验证码错误效果：
 
