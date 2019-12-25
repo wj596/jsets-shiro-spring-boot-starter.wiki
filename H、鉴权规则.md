@@ -1,6 +1,15 @@
-权限验证（Authorization）即根据判断规则来验证是否能对一个资源执行操作。权限泛指能否操作资源，角色是权限的集合，如果使用权限来表示一个用户能操作的资源显然不方便数量太多，所以大部分系统的安全模型都是RBAC(Role-Based Access Control 基于角色的权限访问控制)，使用用户--角色--资源(URL)的对应关系来表示，对应关系是持久化并且可变更的。
+权限泛指能否操作资源，角色是权限的集合。
 
-权限验证需要两种数据权限数据和验证规则数据，jsets-shiro-spring-boot-starter使用ShiroAccountProvider接口为鉴权操作提供权限(角色)数据，这个接口在"接入用户数据"一章有说明。
+安全模型RBAC(Role-Based Access Control 基于角色的权限访问控制)，使用用户--角色--资源(URL)的对应关系来表示权限，这个对应关系通常都是持久化保存的。
+
+提供给jsets-shiro-spring-boot-starter的权限数据，为如下格式：
+
+![权限数据](https://github.com/wj596/shares/blob/master/jsets-shiro-spring-boot-starter/jqgz1.png)
+
+
+
+
+权限验证需要两种数据权限数据和验证规则数据，使用ShiroAccountProvider接口为鉴权操作提供权限(角色)数据，这个接口在"接入用户数据"一章有说明。
 
 如果没有规则就不存在判断，权限验证也就无从谈起，在shiro中规则表示成这样：
 ```
