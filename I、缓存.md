@@ -2,7 +2,7 @@
 
 如果您的项目中使用了Spring缓存(在配置类或者启动类上添加了@EnableCaching注解)，则会使用Spring缓存。
 
-Spring默认的缓存是guava，如果检测到类路径下有ehcache.xml会自动启用ehcache缓存；
+Spring默认的缓存是guava（基于内存的HashMap），如果检测到类路径下有ehcache.xml会自动启用ehcache缓存；
 如果类路径下没有ehcache.xml而在application.x(y)ml中有spring.redis的配置则启用redis缓存。
 
 ### 缓存相关配置属性：
