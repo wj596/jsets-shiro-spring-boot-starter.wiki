@@ -119,10 +119,13 @@ jsets:
 这种处理的方式显然时间戳的方式安全多少，但是对存储的负载比较大，所以只有您使用的缓存是ehcache或者redis时启用burn-enabled才有效，如果不是对安全性有较高的要求还是推荐使用时间戳来防止重放攻击。
 
 ### 无状态鉴权的账号数据：
-在"接入用户数据"一节我们用ShiroAccountProvider账号数据提供者接口为有状态鉴权提供账号数据，无状态鉴权默认也是使用这个接口来获取鉴权数据。
-但是如果您想要无状态鉴权使用独立的账号数据也是可以的，不排除会有这样的需求，比如一个系统即是管理系统同时也为第三方系统提供服务，可能登陆管理系统需要一套账号体系，为第三方系统提供服务需要另外一套账号体系；另外我们在配置文件中的属性hmac-secret-key和jwt-secret-key都是全局秘钥，如果您想要每个无状态鉴权账号都使用自己独立的秘钥，可以使用ShiroStatelessAccountProvider为无状态鉴权提供数据。
+在"接入用户数据"一节我们用ShiroAccountProvider接口为系统提供账号数据。
 
-实现ShiroStatelessAccountProvider:
+不排除有这样的需求，一个系统即是管理系统，同时也为第三方系统提供服务。管理系统使用MVC模式基于Seesion进行鉴权，为第三方系统提供服务则使用JWT（HMAC）进行无状态鉴权，提供REST服务，使用两套用户体系。
+
+可以使用ShiroAccountProvider为MVC（session）鉴权提供用户数据；使用ShiroStatelessAccountProvider为Rest（HMAC\JWT）鉴权提供用户数据。
+
+ShiroStatelessAccountProvider示例，如下:
 ```
 @Service
 public class StatelessAccountProviderImpl implements ShiroStatelessAccountProvider{
