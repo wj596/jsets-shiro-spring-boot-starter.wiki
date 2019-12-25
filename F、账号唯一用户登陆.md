@@ -11,10 +11,10 @@ jsets:
       - /logout/**-->logout # 表示满足'/logout/**'的地址使用logout(登出)过滤器
       - /**-->user,keepOne   #表示满足'/**'的地址使用user(是否登录)、keepOne(账号未在其他处登录)过滤器
 ```
-keep-one-enabled属性为true并且应用了keepOne过滤，使得一个账号只允许被在一个人登录。
+keep-one-enabled属性为true并且应用了keepOne过滤，使得一个账号只允许被在一个人登录,后面登录的将会把前面登录的人踢掉。
 
 
 
-用户被拒绝效果：
+用户被剔出效果：
 
 ![当前用户被踢出](https://github.com/wj596/shares/blob/master/jsets-shiro-spring-boot-starter/keepone1.png)
