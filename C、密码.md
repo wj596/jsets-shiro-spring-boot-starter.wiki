@@ -1,4 +1,4 @@
-### 验证码配置：
+### 加密配置：
 
 ```
 #jsets-shiro配置
@@ -21,7 +21,7 @@ public void save(UserEntity user){
 }
 ```
 
-### 自定义密码加密算法
+### 自定义加密算法
 
 实现PasswordProvider接口
 
@@ -29,7 +29,7 @@ public void save(UserEntity user){
 public interface PasswordProvider {
 	
 	/**
-	 *    加密
+	 * 加密
 	 * @param plainPassord 明文密码
 	 * @return 密文密码
 	 */
