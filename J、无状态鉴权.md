@@ -27,17 +27,19 @@ jsets:
     #HMAC签名有效期(单位为毫秒),不配置默认1分钟,hmac-enabled=true时此项有用
     hmac-period: 60000 
 ```
-HMAC URL过滤规则(过滤器)静态配置示例：
+HMAC鉴权规则(过滤器)静态配置示例：
 ```
 #匹配'/restApi/**'的路径,需要通过hmac认证
 /restApi/**-->hmac
 #匹配'/restApi/delete*'的路径的,需要通过hmac认证并具有admin角色
 /restApi/delete*-->hmacRoles[admin]
 ```
+实际项目中通常使用ShiroFilteRulesProvider接口提供，参见"鉴权规则"一节。
+
 
 ### JWT鉴权：
 
-json web token是一个轻量级开放标准，也是使用HASH算法进行摘要，生成token中包含了头信息和荷载信息。JWT是一个自包含的令牌，即在荷载信息中包含用户鉴权所需所有信息（用户名、角色、权限等等），只需要对token本身进行验签，验签过程中不需要通过数据库查询用户信息。
+JWT(json web token)是一个轻量级开放标准，也是使用HASH算法进行摘要，生成token中包含了头信息和荷载信息。JWT是一个自包含的令牌，即在荷载信息中包含用户鉴权所需所有信息（用户名、角色、权限等等），只需要对token本身进行验签，验签过程中不需要通过数据库查询用户信息。
 JWT荷载信息：
 ```
 Playload//荷载信息
