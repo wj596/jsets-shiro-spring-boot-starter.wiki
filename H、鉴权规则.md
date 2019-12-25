@@ -1,3 +1,5 @@
+### 权限数据格式
+
 权限泛指能否操作资源，角色是权限的集合。
 
 安全模型RBAC(Role-Based Access Control 基于角色的权限访问控制)，使用用户--角色--资源(URL)的对应关系来表示权限，这个对应关系通常都是持久化保存的。
@@ -6,30 +8,10 @@
 
 ![权限数据](https://github.com/wj596/shares/blob/master/jsets-shiro-spring-boot-starter/jqgz1.png)
 
+使用类RolePermRule封装。
 
+### 实现ShiroFilteRulesProvider
 
-
-权限验证需要两种数据权限数据和验证规则数据，使用ShiroAccountProvider接口为鉴权操作提供权限(角色)数据，这个接口在"接入用户数据"一章有说明。
-
-如果没有规则就不存在判断，权限验证也就无从谈起，在shiro中规则表示成这样：
-```
-article/update=roles[role_editor]
-article/delete=roles[role_chief]
-article/publish=roles[role_chief]
-```
-这组规则表示，编辑角色(role_editor)拥有编辑的权限、主编角色(role_chief)拥有删除和发布的权限，"article/update"就是操作的资源，"roles[role_editor]"是判断标准即断言用户的角色列表中包含"role_editor"角色，操作加上判断标准就是规则。
-
-在shiro中您也可以这样表示权限验证规则
-```
-@RequiresRoles("role_editor")
-public void update(Article article){
-}
-```
-这两种方式是有局限的，比如角色-资源的对应关系发生变更，比如新增了一种角色，那就只能修改配置或者代码然后重启动系统才能使得这些变更生效。实际开发中则更希望通数据库查询出角色-资源的对应数据，动态生成URL规则，当角色-资源的对应关系发生变更时能刷新并立即应用这些规则。
-
-jsets-shiro-spring-boot-starter使用ShiroFilteRulesProvider接口为鉴权操作提供权限验证规则数据，支持实时刷新规则。
-
-实现ShiroFilteRulesProvider：
 ```
 @Service
 public class FilteRulesProviderImpl implements ShiroFilteRulesProvider{
@@ -99,89 +81,65 @@ public class FilteRulesProviderImpl implements ShiroFilteRulesProvider{
 	}
 }
 ```
-loadRolePermRules加载基于角色或者资源的过滤规则，sql语句查询的数据如下：
 
-![rolePermRoles](http://upload-images.jianshu.io/upload_images/2897315-c77b738f2d5904e2.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
-
-根据这些数据生成响应的过滤规则。
-
-loadHmacRules、loadJwtRules加载需要HMAC、JWT鉴权的过滤规则，根据上面代码会生成如下shiro过滤规则：
-```
-/hmac_api/delete=hmacRoles[role_admin]
-/hmac_api/**=hmac
-/jwt_api/delete=hmacRoles[role_admin]
-/jwt_api/**=jwt
-```
-
-修改配置适配器ApplicationSecurityConfig：
+### 配置ShiroCustomizer
 ```
 @Configuration
-public class ApplicationSecurityConfig extends JsetsShiroConfigurationAdapter{
-    // 账号信息提供者实现
-    @Autowired
-    private ShiroAccountProviderImpl accountProviderImpl;
-    // 无状态鉴权账号信息提供者实现
-    @Autowired
-    private StatelessAccountProviderImpl statelessAccountProvider;
-    // 密码错误次数超限处理器实现
-    @Autowired
-    private PasswdRetryLimitHandlerImpl passwdRetryLimitHandler;
-    // 动态过滤规则提供者实现
-    @Autowired
-    private FilteRulesProviderImpl filteRulesProviderImpl;
-    @Override
-    protected void configure(SecurityManagerConfig securityManager) {
-        // 设置账号信息提供者实现
-        securityManager.setAccountProvider(this.accountProviderImpl);
-        // 设置密码错误次数超限处理器实现
-        securityManager.setPasswdRetryLimitHandler(this.passwdRetryLimitHandler);
-	// 无状态鉴权账号信息提供者实现，如果不设置此项无状态鉴权默认使用this.shiroAccountProvider
-	securityManager.setStatelessAccountProvider(statelessAccountProvider);
-    }
-    @Override
-    protected void configure(FilterChainConfig filterChain) {
-        // 设置过滤规则提供者，实现动态URL鉴权过滤
-        filterChain.setShiroFilteRulesProvider(this.filteRulesProviderImpl);
-    }
+public class ApplicationConfig{
+	// 账号数据提供服务
+	@Autowired
+	private AccountProviderImpl accountProviderImpl;
+	// 自定义的加密实现
+	@Autowired
+	private MyDESPasswordProvider myDESPasswordProvider;
+	// 自定义的验证码实现
+	@Autowired
+	private MyCaptchaService myCaptchaService;
+	// 密码输入错误次数超限处理器
+	@Autowired
+	private PasswdRetryLimitHandler passwdRetryLimitHandler;
+	// 鉴权规则数据提供服务
+	@Autowired
+	private FilteRulesProviderImpl filteRulesProviderImpl;
+
+	@Bean
+	public ShiroCustomizer shiroCustomizer() {
+		ShiroCustomizer customizer = new ShiroCustomizer();
+		// 设置账号数据提供服务
+		customizer.setShiroAccountProvider(accountProviderImpl); 
+		// 设置加密实现
+		customizer.setPasswordProvider(myDESPasswordProvider);
+		// 设置验证码实现
+		customizer.setCaptchaProvider(myCaptchaService);
+		// 设置密码输入错误次数超限处理器
+		customizer.setPasswdRetryLimitListener(passwdRetryLimitHandler);
+		// 设置鉴权规则数据提供服务
+		customizer.setShiroFilteRulesProvider(filteRulesProviderImpl);
+		return customizer;
+	}
 }
 ```
-这样在系统启动的时候会通过shiroFilteRulesProvider将所有的过滤规则从数据库加载到shiro中，如果您在角色管理中将角色对应的资源做了修改需要进行过滤规则刷新：
+
+### 刷新鉴权规则
+通过FilteRulesProvider提供的鉴权规则会缓存在系统中，如果修改了角色和资源的关联关系，则需要刷新鉴权规则。如下：
 
 ```
 @Service
-public class RoleResourceService {
-    @Autowired
-    private JdbcEnhance jdbcEnhance;
-
-    @Transactional
-    public void save(String roleId, String resourceIds){
-        this.deleteResourceByRole(roleId);
-        for(String resourceId:CommonUtil.split(resourceIds)){
-            RoleResourceEntity roleResource = new RoleResourceEntity();
-            roleResource.setRoleId(roleId);
-	    roleResource.setResourceId(resourceId);
-	    this.save(roleResource);
-        }
-    }
-    public void save(RoleResourceEntity roleResource){
-        jdbcEnhance.insert(roleResource);
-	// 角色对应的资源改变，要刷新动态过滤规则，以便及时应用更新
-	ShiroUtils.reloadFilterRules();
-    }
-    public void deleteResourceByRole(String roleId){
-        jdbcEnhance.delete(SqlBuilder.BUILD()
-	                .DELETE_FROM("T_ROLE_RESOURCE")
-	                .WHERE("ROLE_ID = ?")
-	, roleId);
-	// 角色对应的资源改变，要刷新动态过滤规则，以便及时应用更新
-	ShiroUtils.reloadFilterRules();
-    }
+public class ResourceService {
+	/**
+	 *  角色-资源绑定
+	 */
+	@Transactional
+	public void roleResBind(String roleId, String resourceIds){
+		this.roleResourceMapper.deleteResourceByRole(roleId);
+		for(String resourceId:CommonUtil.split(resourceIds)){
+			RoleResourceEntity roleResource = new RoleResourceEntity();
+			roleResource.setRoleId(roleId);
+			roleResource.setResourceId(resourceId);
+			this.roleResourceMapper.insert(roleResource);
+		}
+		// 角色对应的资源改变，要刷新动态过滤规则，以便及时应用更新
+		ShiroUtils.reloadFilterRules();
+	}
 }
 ```
-
-
-
-
-
-
-
