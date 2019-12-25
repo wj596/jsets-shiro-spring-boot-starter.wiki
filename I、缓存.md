@@ -5,22 +5,15 @@
 Spring默认的缓存是guava（基于内存的HashMap），如果检测到类路径下有ehcache.xml会自动启用ehcache缓存；
 如果类路径下没有ehcache.xml而在application.x(y)ml中有spring.redis的配置则启用redis缓存。
 
-### 缓存相关配置属性：
-```
-#是否启用认证\授权数据缓存，不配置默认不启用
-jsets.shiro.auth-cache-enabled=true
-```
-auth-cache-enabled启用后会将用户的认证信息、用户的授权信息进行缓存，以后使用这些数据会优先从缓存中获取。比如要访问一个URL，shiro需要判断您是否有权限访问这个URL，此时就行需要查询用户的角色，auth-cache-enabled启用了从缓存中查询角色，没启用则从数据库中查询用户角色。
-
 ### ehcache
-单机部署的项目建议使用ehcache，简单方便，如果使用ehcache缓存，推荐在ehcache.xml中添加配置如下：
+
+单机部署的项目建议使用ehcache，简单方便，如果使用ehcache缓存，请在在ehcache.xml中添加配置如下：
 ```
 <?xml version="1.0" encoding="UTF-8"?>
 <ehcache>
 	<diskStore path="java.io.tmpdir" />
 	
-
-	<!-- ================= jsets-security-shiro相关缓存配置  ====================-->
+	<!-- ================= jsets-shiro相关缓存配置  ====================-->
 	<!-- 属性说明-->
 	<!-- name:cache的名称，必须是唯一的-->
 	<!-- maxEntriesLocalHeap:内存中保持的对象数量 -->
@@ -76,13 +69,41 @@ auth-cache-enabled启用后会将用户的认证信息、用户的授权信息�
 </ehcache>
 ```
 ### redis
-集群部署的项目建议使用redis，集群共享方便
+集群部署的项目建议使用redis，集群共享方便，redi配置示例如下：
+
+```   
+# 此为示例，参数可根据你项目实际情况调整
+spring:
+  redis:
+    timeout: 6000ms
+    host: 127.0.0.1
+    port: 6379
+    lettuce:
+      pool:
+        max-active: 1000   # 连接池最大连接数（使用负值表示没有限制）
+        max-idle: 10       # 连接池中的最大空闲连接
+        max-wait: -1       # 连接池最大阻塞等待时间（使用负值表示没有限制）
+        min-idle:  5       # 连接池中的最小空闲连接 
+```
 
 
-### 认证授权信息缓存
-如果开启了认证/授权数据缓存jsets.shiro.auth-cache-enabled=true，请确保用户认证相关信息、用户授权相关信息发生改变时要进行缓存刷新，否则这些变更只能等到用户下次登陆时才能在系统中体现。
 
-认证授权信息缓存同步代码：
+### 用户和权限信息缓存
+
+缓存用户和权限信息。比如要访问一个URL，shiro需要判断您是否有权限访问这个URL，此时就需要查询用户的角色，如果启用了缓存，直接获取无需查询数据库。
+
+开启用户和权限信息缓存：
+
+```
+#jsets-shiro配置
+jsets:
+  shiro:
+    #是否开启用户和权限数据缓存，不配置默认不启用
+    auth-cache-enabled: true 
+```
+
+注意，如果开启了用户和权限信息缓存，在用户和用户权限数据发生改变时，要同步刷新缓存。如下：
+
 ```
 @Service
 public class UserService {
@@ -112,7 +133,7 @@ public class UserService {
 				userRole.setRoleId(roleName);
 				userRoleService.save(userRole);
 			}
-			// 清除该用户的认证和授权信息缓存
+			// 清除该用户的用户和权限信息缓存
 			ShiroUtils.clearAuthCache(user.getAccount());
 		}
 	}
@@ -125,11 +146,9 @@ public class UserService {
 						.SET("STATUS = ?")
 						.WHERE("ACCOUNT = ?"), 
 					status,account);
-		// 清除该用户的认证和授权信息缓存
+		// 清除该用户的用户和权限信息缓存
 		ShiroUtils.clearAuthCache(user.getAccount());
 	}
-
-        // 其余操作参见jsets-shiro-demo
 }
 ```
 
