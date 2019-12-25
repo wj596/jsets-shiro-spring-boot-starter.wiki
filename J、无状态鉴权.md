@@ -128,78 +128,93 @@ jsets:
 ShiroStatelessAccountProvider示例，如下:
 ```
 @Service
-public class StatelessAccountProviderImpl implements ShiroStatelessAccountProvider{
-	
-        // API客户端管理
-	@Autowired
-	private ApiClientService apiClientService;
+public class StatelessAccountProviderImpl implements ShiroStatelessAccountProvider {
 	
 	/**
-	 * 检查账号是否正常
+	 * 认证账号
 	 * 如果返回false或抛出AuthenticationException则说明账号异常，不予通过认证。
 	 */
-	public boolean checkAccount(String appId) throws AuthenticationException{
-		return apiClientService.isLocked(appId);
+	@Override
+	public boolean checkAccount(String account) throws AuthenticationException {
+		return false;
 	}
+
 	/**
-	 * 获取客户端的签名私钥
-         * 如果您要使用全局秘钥，即属性中配置的hmac-secret-key、jwt-secret-key此方法返回null。
-         * 如果您要使用各账号自己的秘钥，不要在属性中配置的hmac-secret-key、jwt-secret-key
+	 * 获取account的专有签名私钥
+         * 如果您要使用全局秘钥，即'application.yml'中配置的hmac-secret-key或jwt-secret-key，此方法返回null即可。
+         * 如果您要使用account的专有签名私钥，将'application.yml'中配置的hmac-secret-key或jwt-secret-key属性注释掉即可。
 	 */
-	public String loadAppKey(String appId){
-		return apiClientService.getAppKey(appId);
+	@Override
+	public String loadAppKey(String account) {
+		return null;
 	}
+
 	/**
-	 * 根据客户标识加载持有角色
+	 * 根据账号加载其角色列表
 	 */
-	public Set<String> loadRoles(String appId){
-		return apiClientService.listRoles(appId);
+	@Override
+	public Set<String> loadRoles(String account) {
+		return null;
 	}
-	/**
-	 * 根据客户标识加载持有权限
-	 */
-	public Set<String> loadPermissions(String appId){
-		return apiClientService.listPermissions(appId);
-	}	
+
+	@Override
+	public Set<String> loadPermissions(String appId) {
+		return null;
+	}
 }
 ```
 
-修改配置适配器ApplicationSecurityConfig：
+配置ShiroCustomizer：
 ```
 @Configuration
-public class ApplicationSecurityConfig extends JsetsShiroConfigurationAdapter{
-    // 账号信息提供者实现
-    @Autowired
-    private AccountProviderImpl accountProviderImpl;
-    // 无状态鉴权账号信息提供者实现
-    @Autowired
-    private StatelessAccountProviderImpl statelessAccountProvider;
-    // 密码错误次数超限处理器实现
-    @Autowired
-    private PasswdRetryLimitHandlerImpl passwdRetryLimitHandler;
-    @Override
-    protected void configure(SecurityManagerConfig securityManager) {
-        // 设置账号信息提供者实现
-        securityManager.setAccountProvider(this.accountProviderImpl);
-        // 设置密码错误次数超限处理器实现
-        securityManager.setPasswdRetryLimitHandler(this.passwdRetryLimitHandler);
-	// 无状态鉴权账号信息提供者实现，如果不设置此项无状态鉴权默认使用this.shiroAccountProvider
-	securityManager.setStatelessAccountProvider(this.statelessAccountProvider);
-    }
-    @Override
-    protected void configure(FilterChainConfig filterChain) {}
+public class ApplicationConfig{
+	// 账号数据提供服务
+	@Autowired
+	private AccountProviderImpl accountProviderImpl;
+	// 自定义的加密实现
+	//@Autowired
+	//private MyDESPasswordProvider myDESPasswordProvider;
+	// 自定义的验证码实现
+	@Autowired
+	private MyCaptchaService myCaptchaService;
+	// 密码输入错误次数超限处理器
+	@Autowired
+	private PasswdRetryLimitHandler passwdRetryLimitHandler;
+	// 鉴权规则数据提供服务
+	@Autowired
+	private FilteRulesProviderImpl filteRulesProviderImpl;
+	// 无状态鉴权(HMAC\JWT)专用的账号数据提供服务
+	@Autowired
+	private StatelessAccountProviderImpl statelessAccountProviderImpl;
+	
+	@Bean
+	public ShiroCustomizer shiroCustomizer() {
+		ShiroCustomizer customizer = new ShiroCustomizer();
+		// 设置账号数据提供服务
+		customizer.setShiroAccountProvider(accountProviderImpl); 
+		// 设置加密实现
+		//customizer.setPasswordProvider(myDESPasswordProvider);
+		// 设置验证码实现
+		customizer.setCaptchaProvider(myCaptchaService);
+		// 设置密码输入错误次数超限处理器
+		customizer.setPasswdRetryLimitListener(passwdRetryLimitHandler);
+		// 设置鉴权规则数据提供服务
+		customizer.setShiroFilteRulesProvider(filteRulesProviderImpl);
+		// 设置无状态鉴权(HMAC\JWT)专用的账号数据提供服务
+		customizer.setShiroStatelessAccountProvider(statelessAccountProviderImpl);
+		return customizer;
+	}
 }
 ```
-这样设置之后，有状态鉴权就使用shiroAccountProvider来获取账号数据，无状态鉴权就使用statelessAccountProvider来获取账号数据，如果不进行setStatelessAccountProvider操作，则有状态鉴权和无状态鉴权都使用shiroAccountProvider获取账号数据。
 
 ### HMAC摘要和JWT令牌使用使用场景：
 推荐使用HMAC进行鉴权场景：
 
-![HMAC鉴权推荐使用场景](http://upload-images.jianshu.io/upload_images/2897315-0644cadce4fc3587.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+![HMAC鉴权推荐使用场景](https://github.com/wj596/shares/blob/master/jsets-shiro-spring-boot-starter/wztjq2.png)
 
 推荐使用JWT鉴权的场景：
 
-![JWT鉴权推荐场景](http://upload-images.jianshu.io/upload_images/2897315-49510965b7fb04a4.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+![JWT鉴权推荐场景](https://github.com/wj596/shares/blob/master/jsets-shiro-spring-boot-starter/wztjq3.png)
 
 
 
