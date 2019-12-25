@@ -27,12 +27,12 @@ jsets:
     #HMAC签名有效期(单位为毫秒),不配置默认1分钟,hmac-enabled=true时此项有用
     hmac-period: 60000 
 ```
-HMAC URL过滤规则(过滤器)配置：
+HMAC URL过滤规则(过滤器)静态配置示例：
 ```
-#匹配此路径的URL,需要通过hmac认证并具有admin角色
-jsets.shiro.filte-rules[3]=/restApi/delete*-->hmacRoles[admin]
-#匹配此路径的URL,需要通过hmac认证
-jsets.shiro.filte-rules[4]=/restApi/**-->hmac
+#匹配'/restApi/**'的路径,需要通过hmac认证
+/restApi/**-->hmac
+#匹配'/restApi/delete*'的路径的,需要通过hmac认证并具有admin角色
+/restApi/delete*-->hmacRoles[admin]
 ```
 
 ### JWT鉴权：
