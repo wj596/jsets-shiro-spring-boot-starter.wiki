@@ -105,10 +105,12 @@ public class MyCaptchaService implements CaptchaProvider {
 ```
 @Configuration
 public class ApplicationConfig{
-
 	// 账号数据提供服务
 	@Autowired
 	private AccountProviderImpl accountProviderImpl;
+	// 自定义的加密实现
+	@Autowired
+	private MyDESPasswordProvider myDESPasswordProvider;
 	// 自定义的验证码实现
 	@Autowired
 	private MyCaptchaService myCaptchaService;
@@ -118,11 +120,12 @@ public class ApplicationConfig{
 		ShiroCustomizer customizer = new ShiroCustomizer();
 		// 设置账号数据提供服务
 		customizer.setShiroAccountProvider(accountProviderImpl); 
+		// 设置加密实现
+		customizer.setPasswordProvider(myDESPasswordProvider);
 		// 设置验证码实现
 		customizer.setCaptchaProvider(myCaptchaService);
 		return customizer;
 	}
-	
 }
 ```
 
