@@ -29,10 +29,10 @@ jsets:
 ```
 HMAC鉴权规则(过滤器)静态配置示例：
 ```
+#匹配'/restApi/delete*'的路径的,需要通过hmac认证并且用户具有admin角色
+/restApi/delete*-->hmacRoles[admin]
 #匹配'/restApi/**'的路径,需要通过hmac认证
 /restApi/**-->hmac
-#匹配'/restApi/delete*'的路径的,需要通过hmac认证并具有admin角色
-/restApi/delete*-->hmacRoles[admin]
 ```
 实际项目中通常使用ShiroFilteRulesProvider接口提供，参见"鉴权规则"一节。
 
@@ -54,27 +54,31 @@ Playload//荷载信息
     "claim": {"auth":"ROLE_ADMIN"}//访问主张
 }
 ```
-JWT URL鉴权配置属性：
+JWT鉴权相关配置属性：
 ```
-#是否启用JWT鉴权，不配置默认不启用
-jsets.shiro.jwt-enabled=true
-#是否启用JWT令牌即时销毁，不配置默认不启用,jwt-enabled=true时此项有用
-#jsets.shiro.jwt-burn-enabled=true
-#JWT签名签名全局秘钥,jwt-enabled=true时此项有用
-jsets.shiro.jwt-secret-key=ofaffadfev1234567--090swctewst
+#jsets-shiro配置
+jsets:
+  shiro:
+    #是否启用JWT鉴权，不配置默认不启用
+    jwt-enabled: true 
+    #是否启用JWT令牌即时销毁，确保JWT令牌只能只用一次，不配置默认不启用
+    #jwt-burn-enabled: true 
+    #JWT签名签名全局秘钥,jwt-enabled=true时此项有用
+    jwt-secret-key: ofaffadfev1234567--090swctewst 
 ```
-URL过滤规则(过滤器)配置：
+JWT鉴权规则(过滤器)静态配置示例：
 ```
-#匹配此路径的URL,需要通过jwt认证并具有admin角色
-jsets.shiro.filte-rules[5]=/restApi2/delete*-->jwtRoles[admin]
-#匹配此路径的URL,需要通过jwt认证
-jsets.shiro.filte-rules[6]=/restApi2/**-->jwt
+#匹配'/restApi2/delete*'的路径的,需要通过JWT认证并且用户具有admin角色
+/restApi2/delete*-->jwtRoles[admin]
+#匹配'/restApi2/**-->jwt'的路径,需要通过jwt认证
+/restApi2/**-->jwt-->jwt
 ```
+实际项目中通常使用ShiroFilteRulesProvider接口提供，参见"鉴权规则"一节。
 
 ### HMAC摘要和JWT令牌生成工具：
  [CryptoUtil](https://github.com/wj596/jsets-shiro-spring-boot-starter/blob/master/src/main/java/org/jsets/shiro/util/CryptoUtil.java?_blank)  
 
-如果您要在客户端或第三放系统生成HMAC摘要，使用这个工具类中的hmacDigest(String plaintext,String secretKey,String algName)放，其中algName属性为算法名称，可以使用类中的常量：
+如果您要在客户端生成HMAC摘要，使用这个工具类中的hmacDigest(String plaintext,String secretKey,String algName)方法即可，其中algName属性为算法名称，可选的常量如下：
 ```	
 // HMAC 加密算法名称
 public static final String HMAC_MD5 = "HmacMD5";// 128位
@@ -82,11 +86,9 @@ public static final String HMAC_SHA1 = "HmacSHA1";// 126位
 public static final String HMAC_SHA256 = "HmacSHA256";// 256位
 public static final String HMAC_SHA512 = "HmacSHA512";// 512位
 ```
-请保证秘钥和加密算法和验证端一致。
+请保证客户端的秘钥、加密算法和服务端一致。
 
-
-
-如果您要在客户端或第三放系统(令牌签发方)生成JWT令牌，先在系统中引入jjwt包：
+如果您要在客户端生成JWT令牌，需先在客户端引入jjwt包：
 ```
 <dependency>
     <groupId>io.jsonwebtoken</groupId>
@@ -106,15 +108,19 @@ HMAC签名由于在生成摘要时混入了时间戳(毫秒精度)即使请求�
 
 基于缓存的方式就是每次验证完成后将签名或令牌ID放入缓存，下次验证时先到缓存中查看是否存在相同的签名或令牌ID，如果存在则视签名和令牌为作废的，不管HMAC和JWT设置的有效期是多少，每个签名或令牌只能使用一次，就是我们通常所说的阅后即焚。您可以在配置文件中启用：
 ```
-#是否启用HMAC签名即时销毁，不配置默认不启用
-#jsets.shiro.hmac-burn-enabled=true
-#是否启用JWT令牌即时销毁，不配置默认不启用,jwt-enabled=true时此项有用
-#jsets.shiro.jwt-burn-enabled=true
+#jsets-shiro配置
+jsets:
+  shiro:
+    #是否启用HMAC签名即时销毁，确保一个HMAC签名只能使用一次，不配置默认不启用
+    hmac-burn-enabled: true 
+    #是否启用JWT令牌即时销毁，确保JWT令牌只能只用一次，不配置默认不启用
+    #jwt-burn-enabled: true  
 ```
-这种处理的方式显然比第一种要安全多了，但是对内存的负载会加大，所以只有您使用的缓存是ehcache或者redis时启用burn-enabled才有效，如果不是对安全性有较高的要求还是推荐使用第一种。
+这种处理的方式显然时间戳的方式安全多少，但是对存储的负载比较大，所以只有您使用的缓存是ehcache或者redis时启用burn-enabled才有效，如果不是对安全性有较高的要求还是推荐使用时间戳来防止重放攻击。
 
 ### 无状态鉴权的账号数据：
-在"接入用户数据"一节我们用ShiroAccountProvider账号数据提供者接口为有状态鉴权提供账号数据，无状态鉴权默认也是使用这个接口来获取鉴权数据。但是如果您想要无状态鉴权使用独立的账号数据也是可以的，不排除会有这样的需求，比如一个系统即是管理系统同时也行第三方系统提供服务，可能登陆管理系统需要一套账号体系，为第三方系统提供服务需要另外一套账号体系，另外我们在配置文件中的属性hmac-secret-key和jwt-secret-key都是全局秘钥，如果您想要每个无状态鉴权账号都使用自己独立的秘钥，可以使用ShiroStatelessAccountProvider为无状态鉴权提供数据。
+在"接入用户数据"一节我们用ShiroAccountProvider账号数据提供者接口为有状态鉴权提供账号数据，无状态鉴权默认也是使用这个接口来获取鉴权数据。
+但是如果您想要无状态鉴权使用独立的账号数据也是可以的，不排除会有这样的需求，比如一个系统即是管理系统同时也为第三方系统提供服务，可能登陆管理系统需要一套账号体系，为第三方系统提供服务需要另外一套账号体系；另外我们在配置文件中的属性hmac-secret-key和jwt-secret-key都是全局秘钥，如果您想要每个无状态鉴权账号都使用自己独立的秘钥，可以使用ShiroStatelessAccountProvider为无状态鉴权提供数据。
 
 实现ShiroStatelessAccountProvider:
 ```
