@@ -1,4 +1,4 @@
-组件默认使用内存缓存基于ConcurrentHashMap实现的。
+组件默认使用基于ConcurrentHashMap的内存缓存。
 
 如果您的项目中使用了Spring缓存(在配置类或者启动类上添加了@EnableCaching注解)，则会使用Spring缓存。
 
