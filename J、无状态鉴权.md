@@ -7,24 +7,25 @@ HMAC运算利用哈希算法，以一个密钥和一个消息为输入，生成�
 
 HMAC请求流程：
 
-![HMAC认证请求流程](http://upload-images.jianshu.io/upload_images/2897315-166cef68a598ada5.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240)
+![HMAC认证请求流程](https://github.com/wj596/shares/blob/master/jsets-shiro-spring-boot-starter/wztjq1.png)
 
 服务端接收到请求，也按照和请求发送时一样的摘要生成方式和密码生成服务端摘要，如果请求的摘要和服务端摘要不同则说明是非法请求。
 
 HMAC鉴权相关配置属性：
 ```
-#是否启用HMAC鉴权，不配置默认不启用
-jsets.shiro.hmac-enabled=true
-#是否启用HMAC鉴权，不配置默认不启用
-jsets.shiro.hmac-enabled=true
-#是否启用HMAC签名即时销毁，不配置默认不启用
-#jsets.shiro.hmac-burn-enabled=true
-#HMAC签名算法,不配置默认HmacMD5,hmac-enabled=true时此项有用
-#jsets.shiro.hmac-alg=HmacMD5
-#HMAC签名全局秘钥,hmac-enabled=true时此项有用
-jsets.shiro.hmac-secret-key=ofaffadfev1234567--090swctewst
-#HMAC签名有效期,不配置默认1分钟,hmac-enabled=true时此项有用
-#jsets.shiro.hmac-period=60000
+#jsets-shiro配置
+jsets:
+  shiro:
+    #是否启用HMAC鉴权，不配置默认不启用
+    hmac-enabled: true 
+    #是否启用HMAC签名即时销毁，确保一个HMAC签名只能使用一次，不配置默认不启用
+    hmac-burn-enabled: true 
+    #HMAC签名算法,不配置默认HmacMD5,hmac-enabled=true时此项有用
+    hmac-alg: HmacMD5 
+    #HMAC签名全局秘钥,hmac-enabled=true时此项有用
+    hmac-secret-key: ofaffadfev1234567--090swctewst 
+    #HMAC签名有效期(单位为毫秒),不配置默认1分钟,hmac-enabled=true时此项有用
+    hmac-period: 60000 
 ```
 HMAC URL过滤规则(过滤器)配置：
 ```
